@@ -27,6 +27,7 @@ import { ClaudeDrafter, MockDrafter, Pipelines } from './pipelines.js';
 import { Scarif, readCredentials, scarifBin } from './scarif.js';
 import { Assistant, transcribe } from './assistant.js';
 import { Store } from './store.js';
+import { LedgerReporter, type LedgerOptions } from './ledger.js';
 import type { AgentRole, Priority, Stage, Ticket, TicketSource } from './types.js';
 import type { MockOptions } from './agents/mock.js';
 
@@ -53,6 +54,8 @@ export interface FactoryOptions {
   pluginImporter?: (file: string) => Promise<Record<string, unknown>>;
   /** Scarif API/CLI stand-ins (tests). */
   scarif?: ConstructorParameters<typeof Scarif>[2];
+  /** Time-ledger stand-ins (tests). */
+  ledger?: LedgerOptions;
 }
 
 /** Builds the whole factory — store, orchestrator, services, REST + WebSocket API — without listening yet. */
@@ -64,6 +67,8 @@ export function createFactory(opts: FactoryOptions) {
     store.updateSettings({ projects: s0.projects.map((p) => (p.id === s0.defaultProjectId ? { ...p, repoPath: opts.repoPath! } : p)) });
   }
   const harvestSvc = new HarvestService(store);
+  // listens to the store, so it's created before anything starts changing tickets
+  const ledger = new LedgerReporter(store, { outboxFile: path.join(path.dirname(opts.dataFile), 'ledger-outbox.json'), ...(opts.ledger ?? {}) });
   const orch = new Orchestrator(store, harvestSvc, { mock: opts.mock, speed: opts.speed });
   const rules = new Rules(store);
   const previews = new Previews(store);
@@ -359,6 +364,15 @@ export function createFactory(opts: FactoryOptions) {
   app.post('/api/attention/:id/resolve', wrap((req) => orch.resolve(req.params.id, req.body ?? {})));
 
   // ---------------------------------------------------------------- Harvest
+  // Factory Time Ledger: per-ticket Harvest time and metrics
+  app.get('/api/ledger/status', wrap(() => ledger.status));
+  app.post('/api/ledger/test', wrap(() => ledger.test()));
+  app.post('/api/ledger/heartbeat', wrap((req) => {
+    const b = (req.body ?? {}) as { ticketId?: string; activity?: string };
+    const activity = ['development', 'review', 'qa', 'supervision'].includes(String(b.activity)) ? (b.activity as 'review') : undefined;
+    if (!store.settings().ledger.trackAttention) return { ok: false, reason: 'Attention tracking is off.' };
+    return ledger.heartbeat({ ticketId: b.ticketId || undefined, activity });
+  }));
   app.get('/api/harvest/status', wrap((req) => harvestSvc.status(req.query.force === '1')));
   app.get('/api/harvest/projects', wrap(() => harvest.projects(store.settings())));
   app.post('/api/harvest/test', wrap(async () => {
@@ -496,6 +510,7 @@ export function createFactory(opts: FactoryOptions) {
     pipelines,
     scarif,
     assistant,
+    ledger,
     /** Start listening and start the agents' scheduler. Resolves with the bound port. */
     async listen(port: number) {
       await pluginsReady;
@@ -519,6 +534,8 @@ export function createFactory(opts: FactoryOptions) {
       orch.stop();
       previews.stopAll();
       reports.stopSchedule();
+      await Promise.race([ledger.flush(true), new Promise((r) => setTimeout(r, 2000))]);
+      ledger.stop();
       for (const c of wss.clients) c.terminate();
       wss.close();
       store.flush();

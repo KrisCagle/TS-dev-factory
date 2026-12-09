@@ -24,6 +24,18 @@ export interface Stats {
   loopRate: number;
 }
 
+export interface LedgerStatus {
+  enabled: boolean;
+  configured: boolean;
+  queued: number;
+  sent: number;
+  lastSentAt?: number;
+  lastError?: string;
+  lastErrorAt?: number;
+  dropped?: number;
+  lastDropped?: string;
+}
+
 export interface FactoryStatus {
   running: string[];
   paused: boolean;
@@ -184,6 +196,10 @@ export const api = {
   harvestStatus: (force = false) => req<HarvestStatus>('GET', `/api/harvest/status${force ? '?force=1' : ''}`),
   harvestProjects: () => req<HarvestProject[]>('GET', '/api/harvest/projects'),
   harvestTest: () => req<{ message: string }>('POST', '/api/harvest/test'),
+  // Factory Time Ledger
+  ledgerStatus: () => req<LedgerStatus>('GET', '/api/ledger/status'),
+  ledgerTest: () => req<{ message: string }>('POST', '/api/ledger/test'),
+  ledgerHeartbeat: (ticketId?: string) => req<{ ok: boolean; reason?: string }>('POST', '/api/ledger/heartbeat', { ticketId }),
   timerStart: (id: string, reason?: string) => req('POST', `/api/tickets/${id}/timer/start`, { reason }),
   timerStop: (id: string) => req<{ hours?: number }>('POST', `/api/tickets/${id}/timer/stop`),
   logTime: (id: string, hours: number, notes?: string) => req('POST', `/api/tickets/${id}/time`, { hours, notes }),

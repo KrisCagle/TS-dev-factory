@@ -16,13 +16,14 @@ export type TestFactory = ReturnType<typeof createFactory>;
  * A simulated factory that runs ~300× faster than the demo, with seeded randomness
  * and (by default) agents that always succeed. Override outcomes per test.
  */
-export function makeFactory(opts: { mock?: MockOptions; settings?: Partial<Settings>; dataFile?: string; speed?: number } = {}) {
+export function makeFactory(opts: { mock?: MockOptions; settings?: Partial<Settings>; dataFile?: string; speed?: number; ledger?: FactoryOptions['ledger'] } = {}) {
   const factory = createFactory({
     dataFile: opts.dataFile ?? tmpData(),
     mode: 'mock',
     serveWeb: false,
     schedules: false,
     pluginsDir: '',
+    ledger: { flushEveryMs: 0, ...opts.ledger },
     speed: opts.speed ?? 0.01,
     mock: {
       speed: 0.003,

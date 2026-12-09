@@ -318,6 +318,20 @@ export interface Settings {
   scarif: ScarifSettings;
   /** The assistant you talk to. */
   assistant: AssistantSettings;
+  /** Report work to Factory Time Ledger (per-ticket Harvest time and metrics). */
+  ledger: LedgerSettings;
+}
+
+export interface LedgerSettings {
+  enabled: boolean;
+  /** Where the ledger runs, e.g. http://localhost:3001 */
+  url: string;
+  /** The ledger's LEDGER_API_TOKEN (blank if the ledger has none set, in development). */
+  token: string;
+  /** You, as the ledger knows you: your time on tickets is logged under this email. */
+  personEmail: string;
+  /** Send heartbeats while you're working in the factory's UI. */
+  trackAttention: boolean;
 }
 
 export interface EngineSettings {
