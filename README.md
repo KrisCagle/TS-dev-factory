@@ -71,6 +71,7 @@ It's also a daily driver for everything else you hand to Claude: **dispatch Clau
 - **Notifications** 🔔: Mac, browser and Slack pings when something needs you, CI fails, an agent is stuck, or a ticket ships or fails. Every channel and event can be switched off, with quiet hours.
 - **Standup and weekly report** 📊: shipped, in progress, waiting on you, blocked, agent spend and Harvest hours. Copy as Markdown, post to Slack, or have the standup posted every weekday.
 - **Harvest time tracking** ⏱: a timer starts on the ticket's Harvest project when you open something that needs you and stops when you decide. You can also log hours by hand. Today's total sits in the top bar.
+- **Time ledger** 🧾: report everything the factory works to [Factory Time Ledger](https://github.com/KrisCagle/factory-time-ledger), which builds per-ticket Harvest drafts you approve and a per-ticket metrics report (human time, agent cost, rework rate). See *Going live*.
 
 ### Game on 🏆
 
@@ -180,6 +181,16 @@ Agents load your repo's `CLAUDE.md`, so put team conventions there. You can edit
 
 Environment variables (all optional): `PORT`, `FACTORY_MODE=live|mock`, `FACTORY_REPO=/path/to/repo`, `FACTORY_DATA=/path/db.json`, `GITHUB_TOKEN`, `LINEAR_API_KEY`, `JIRA_TOKEN`, `HARVEST_TOKEN`, `HARVEST_ACCOUNT_ID`, `SENTRY_TOKEN`, `FACTORY_PLUGINS_DIR`, `FACTORY_MOCK_SPEED` (simulated agents only; 0.1 = 10× faster).
 
+**Time ledger:** run [Factory Time Ledger](https://github.com/KrisCagle/factory-time-ledger) (`bin/dev`, port 3001). In Settings → Time ledger, switch it on, enter the ledger's address and your email, and click **Test**. Or start the factory with `LEDGER_URL=http://localhost:3001 LEDGER_PERSON_EMAIL=you@example.com` (and `LEDGER_TOKEN` if the ledger has `LEDGER_API_TOKEN` set). From then on the factory sends:
+
+- each ticket entering the factory, waiting on you, finishing, failing or being cancelled
+- every agent run with its cost: planner, coder, tester, reviewer, plugin agents and watchdog retries, so the ledger's cost matches the ticket's
+- your decisions: sending back the final change is a rework loop, and approving it is an approval. Plan reviews go on the ticket's timeline but don't count as rework
+- Claude Code session turns, as agent runs on the session's ticket or on a `SESSION-…` key of their own
+- heartbeats while you're active in the factory: review time on the ticket you have open, otherwise supervision, which the ledger splits across that day's tickets. Paused when the tab is hidden or you've been idle for 2 minutes
+
+Tickets running on Scarif are skipped, since the ledger reads those from Scarif. Events wait in `.factory/ledger-outbox.json` while the ledger is down and go out when it's back; the ledger ignores repeats. Use the ledger *or* the Harvest timers below, not both, or your time is logged twice.
+
 **Harvest:** create a personal access token at Harvest ID → Developers. In Settings → Harvest, paste the token and your account ID, click **Test & load projects**, and pick a default project and task. Individual tickets can bill to a different project from the ticket drawer.
 
 **CI gate in live mode:** set "When you approve" to *Push branch & open a GitHub PR* and connect GitHub, with a token that has `repo` scope so the factory can read checks and merge.
@@ -274,7 +285,7 @@ web/src
 
 ## Roadmap
 
-Already shipped: agent pipeline, animated office, Needs you inbox with decision briefs, guided review walkthrough, CI-aware merge gate, watchdog, Harvest time tracking, projects, ticket writer, live preview, code viewer, screenshots in reviews, house rules, notifications, standup/weekly reports, test suite and CI, proof per acceptance criterion, coverage gate, safety score, smoke test and revert, gamification, hand-off to VS Code, ask a ticket, catch-up, cost forecasts, dependencies, Claude Code plugin and MCP server, factory plugins, approve from Slack, Sentry tickets, sessions in your repos, delivery pipelines, Scarif, Jira status mapping, and free voice.
+Already shipped: agent pipeline, animated office, Needs you inbox with decision briefs, guided review walkthrough, CI-aware merge gate, watchdog, Harvest time tracking, time ledger reporting, projects, ticket writer, live preview, code viewer, screenshots in reviews, house rules, notifications, standup/weekly reports, test suite and CI, proof per acceptance criterion, coverage gate, safety score, smoke test and revert, gamification, hand-off to VS Code, ask a ticket, catch-up, cost forecasts, dependencies, Claude Code plugin and MCP server, factory plugins, approve from Slack, Sentry tickets, sessions in your repos, delivery pipelines, Scarif, Jira status mapping, and free voice.
 
 **Next up** ⭐
 

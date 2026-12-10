@@ -5,6 +5,7 @@ import { CommandPalette, NewTicket } from './components/Modals';
 import { TicketDrawer } from './components/TicketDrawer';
 import { usePrefs, type View } from './prefs';
 import { useFactory } from './state';
+import { useLedgerHeartbeat } from './ledger';
 import { UICtx, type UI } from './ui';
 import type { Stage } from './types';
 import { Activity } from './views/Activity';
@@ -42,6 +43,7 @@ export function App() {
   const f = useFactory();
   const [view, setView] = useState<View>(() => (location.hash.slice(1) as View) || prefs.defaultView);
   const [open, setOpen] = useState<string | null>(null);
+  useLedgerHeartbeat(f.settings, open);
   const [creating, setCreating] = useState<Stage | null>(null);
   const [palette, setPalette] = useState(false);
   const [toast, setToast] = useState<string | null>(null);

@@ -122,4 +122,11 @@ export const DEFAULT_SETTINGS: Settings = {
   engine: { pluginDirs: [], autoDetectProcessPlugin: true, permissionMode: 'acceptEdits', model: 'sonnet', maxParallel: 3, nudge: true, userSettings: true },
   scarif: { enabled: false, url: '', token: '', useForPipelines: true, maxPoints: 13, sessionTools: true, allowWrites: false },
   assistant: { model: 'haiku', speak: true, whisperCommand: '' },
+  ledger: {
+    enabled: !!process.env.LEDGER_URL,
+    url: process.env.LEDGER_URL ?? 'http://localhost:3001',
+    token: process.env.LEDGER_TOKEN ?? '',
+    personEmail: process.env.LEDGER_PERSON_EMAIL ?? '',
+    trackAttention: true,
+  },
 };

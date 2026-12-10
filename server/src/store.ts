@@ -72,6 +72,7 @@ export class Store extends EventEmitter {
           engine: { ...fresh.settings.engine, ...(rs.engine ?? {}) },
           scarif: { ...fresh.settings.scarif, ...(rs.scarif ?? {}) },
           assistant: { ...fresh.settings.assistant, ...(rs.assistant ?? {}) },
+          ledger: { ...fresh.settings.ledger, ...(rs.ledger ?? {}) },
           ciGate: { ...fresh.settings.ciGate, ...(raw.settings?.ciGate ?? {}) },
           watchdog: { ...fresh.settings.watchdog, ...(raw.settings?.watchdog ?? {}) },
           harvest: { ...fresh.settings.harvest, ...(raw.settings?.harvest ?? {}) },
@@ -439,6 +440,7 @@ export class Store extends EventEmitter {
     if (s.slackApp.botToken) s.slackApp.botToken = MASK;
     if (s.slackApp.appToken) s.slackApp.appToken = MASK;
     if (s.scarif.token) s.scarif.token = MASK;
+    if (s.ledger.token) s.ledger.token = MASK;
     return s;
   }
 
@@ -457,6 +459,7 @@ export class Store extends EventEmitter {
       engine: { ...cur.engine, ...(patch.engine ?? {}) },
       scarif: { ...cur.scarif, ...(patch.scarif ?? {}) },
       assistant: { ...cur.assistant, ...(patch.assistant ?? {}) },
+      ledger: { ...cur.ledger, ...(patch.ledger ?? {}) },
       ciGate: { ...cur.ciGate, ...(patch.ciGate ?? {}) },
       watchdog: { ...cur.watchdog, ...(patch.watchdog ?? {}) },
       harvest: { ...cur.harvest, ...(patch.harvest ?? {}) },
@@ -474,6 +477,7 @@ export class Store extends EventEmitter {
     if (next.slackApp.botToken === MASK) next.slackApp.botToken = cur.slackApp.botToken;
     if (next.slackApp.appToken === MASK) next.slackApp.appToken = cur.slackApp.appToken;
     if (next.scarif.token === MASK) next.scarif.token = cur.scarif.token;
+    if (next.ledger.token === MASK) next.ledger.token = cur.ledger.token;
     if (!next.projects.some((p) => p.id === next.defaultProjectId)) next.defaultProjectId = next.projects[0].id;
     // tickets of a deleted project move to the default one
     for (const t of this.db.tickets) if (!next.projects.some((p) => p.id === t.projectId)) t.projectId = next.defaultProjectId;
